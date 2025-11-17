@@ -5,11 +5,11 @@ import com.smarthealth.smart_healthcare_appointment.model.Role;
 import com.smarthealth.smart_healthcare_appointment.model.User;
 import com.smarthealth.smart_healthcare_appointment.repository.RoleRepository;
 import com.smarthealth.smart_healthcare_appointment.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.HashSet;
 import java.util.Optional;
@@ -43,7 +43,6 @@ public class DataInitializer implements CommandLineRunner {
 
         logger.info("Data initialization finished.");
     }
-
 
     private Role createRoleIfNotExists(String roleName) {
         Optional<Role> existingRole = roleRepository.findByName(roleName);
