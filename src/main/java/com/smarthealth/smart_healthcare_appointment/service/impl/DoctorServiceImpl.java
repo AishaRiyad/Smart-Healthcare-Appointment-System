@@ -6,6 +6,8 @@ import com.smarthealth.smart_healthcare_appointment.service.DoctorService;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,6 +23,7 @@ public class DoctorServiceImpl implements DoctorService {
     }
 
     @Override
+    @CacheEvict(value = {"doctors", "activeDoctors", "doctorsBySpecialty"}, allEntries = true)
     public Doctor createDoctor(Doctor doctor) {
         logger.info("Creating new doctor with email={}", doctor.getEmail());
         if (doctor.getEmail() == null || doctor.getEmail().isBlank()) {
@@ -33,9 +36,10 @@ public class DoctorServiceImpl implements DoctorService {
         Doctor saved = doctorRepository.save(doctor);
         logger.info("Doctor created successfully with id={}", saved.getId());
         return saved;
-
     }
 
+    @Override
+    @CacheEvict(value = {"doctors", "activeDoctors", "doctorsBySpecialty"}, allEntries = true)
     public Doctor updateDoctor(Long doctorId, Doctor updated) {
         logger.info("Updating doctor with id={}", doctorId);
         Doctor existing = doctorRepository.findById(doctorId)
@@ -67,10 +71,10 @@ public class DoctorServiceImpl implements DoctorService {
         Doctor saved = doctorRepository.save(existing);
         logger.info("Doctor updated successfully with id={}", saved.getId());
         return saved;
-
     }
 
     @Override
+    @CacheEvict(value = {"doctors", "activeDoctors", "doctorsBySpecialty"}, allEntries = true)
     public void deactivateDoctor(Long doctorId) {
         logger.info("Deactivating doctor with id={}", doctorId);
         Doctor existing = doctorRepository.findById(doctorId)
@@ -87,8 +91,9 @@ public class DoctorServiceImpl implements DoctorService {
 
     @Override
     @Transactional(Transactional.TxType.SUPPORTS)
+    @Cacheable(value = "doctors", key = "#doctorId")
     public Doctor getDoctorById(Long doctorId) {
-        logger.debug("Fetching doctor with id={}", doctorId);
+        logger.debug("Fetching doctor with id={} from database", doctorId);
         return doctorRepository.findById(doctorId)
                 .orElseThrow(() -> new IllegalArgumentException("Doctor not found with id: " + doctorId));
     }
@@ -101,8 +106,9 @@ public class DoctorServiceImpl implements DoctorService {
 
     @Override
     @Transactional(Transactional.TxType.SUPPORTS)
+    @Cacheable("activeDoctors")
     public List<Doctor> getActiveDoctors() {
-        logger.debug("Fetching all active doctors");
+        logger.debug("Fetching all active doctors from database");
         return doctorRepository.findAll()
                 .stream()
                 .filter(Doctor::isActive)
@@ -111,8 +117,9 @@ public class DoctorServiceImpl implements DoctorService {
 
     @Override
     @Transactional(Transactional.TxType.SUPPORTS)
+    @Cacheable(value = "doctorsBySpecialty", key = "#specialty.toLowerCase()")
     public List<Doctor> searchBySpecialty(String specialty) {
-        logger.debug("Searching doctors by specialty={}", specialty);
+        logger.debug("Searching doctors by specialty={} from database", specialty);
         if (specialty == null || specialty.isBlank()) {
             return List.of();
         }

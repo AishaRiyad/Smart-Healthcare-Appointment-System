@@ -35,11 +35,15 @@ public class DataInitializer implements CommandLineRunner {
     public void run(String... args) {
         logger.info("Starting data initialization...");
 
+
         Role adminRole = createRoleIfNotExists("ROLE_ADMIN");
         Role doctorRole = createRoleIfNotExists("ROLE_DOCTOR");
         Role patientRole = createRoleIfNotExists("ROLE_PATIENT");
 
+
         createAdminUserIfNotExists(adminRole);
+        createDoctorUserIfNotExists(doctorRole);
+        createPatientUserIfNotExists(patientRole);
 
         logger.info("Data initialization finished.");
     }
@@ -81,5 +85,50 @@ public class DataInitializer implements CommandLineRunner {
         userRepository.save(admin);
         logger.info("Created default admin user with username '{}'", adminUsername);
     }
+
+    private void createDoctorUserIfNotExists(Role doctorRole) {
+        String username = "doctor1";
+
+        if (userRepository.existsByUsername(username)) {
+            logger.info("Doctor user '{}' already exists, skipping creation.", username);
+            return;
+        }
+
+        User doctorUser = new User();
+        doctorUser.setUsername(username);
+        doctorUser.setEmail("doctor1@smarthealth.com");
+        doctorUser.setFullName("Default Doctor");
+        doctorUser.setPassword(passwordEncoder.encode("doctor12345"));
+
+        Set<Role> roles = new HashSet<>();
+        roles.add(doctorRole);
+        doctorUser.setRoles(roles);
+
+        userRepository.save(doctorUser);
+        logger.info("Created default doctor user with username '{}'", username);
+    }
+
+    private void createPatientUserIfNotExists(Role patientRole) {
+        String username = "patient1";
+
+        if (userRepository.existsByUsername(username)) {
+            logger.info("Patient user '{}' already exists, skipping creation.", username);
+            return;
+        }
+
+        User patientUser = new User();
+        patientUser.setUsername(username);
+        patientUser.setEmail("patient1@smarthealth.com");
+        patientUser.setFullName("Default Patient");
+        patientUser.setPassword(passwordEncoder.encode("patient12345"));
+
+        Set<Role> roles = new HashSet<>();
+        roles.add(patientRole);
+        patientUser.setRoles(roles);
+
+        userRepository.save(patientUser);
+        logger.info("Created default patient user with username '{}'", username);
+    }
+
 
 }
