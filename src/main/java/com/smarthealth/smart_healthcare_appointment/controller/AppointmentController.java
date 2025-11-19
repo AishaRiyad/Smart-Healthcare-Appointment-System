@@ -1,6 +1,5 @@
 package com.smarthealth.smart_healthcare_appointment.controller;
 
-
 import com.smarthealth.smart_healthcare_appointment.dto.AppointmentResponse;
 import com.smarthealth.smart_healthcare_appointment.dto.BookAppointmentRequest;
 import com.smarthealth.smart_healthcare_appointment.model.Appointment;
@@ -46,14 +45,14 @@ public class AppointmentController {
                 .body(toResponse(saved));
     }
 
-    @PostMapping("/{id}/cancel")
+    @PutMapping("/{id}/cancel")
     public ResponseEntity<AppointmentResponse> cancelAppointment(@PathVariable("id") Long appointmentId) {
         logger.info("Received request to cancel appointment id={}", appointmentId);
         Appointment updated = appointmentService.cancelAppointment(appointmentId);
         return ResponseEntity.ok(toResponse(updated));
     }
 
-    @PostMapping("/{id}/complete")
+    @PutMapping("/{id}/complete")
     public ResponseEntity<AppointmentResponse> completeAppointment(@PathVariable("id") Long appointmentId) {
         logger.info("Received request to complete appointment id={}", appointmentId);
         Appointment updated = appointmentService.completeAppointment(appointmentId);
@@ -80,7 +79,6 @@ public class AppointmentController {
         return ResponseEntity.ok(responses);
     }
 
-
     @GetMapping("/doctor/{doctorId}/upcoming")
     public ResponseEntity<List<AppointmentResponse>> getUpcomingAppointmentsForDoctor(
             @PathVariable Long doctorId
@@ -96,7 +94,6 @@ public class AppointmentController {
 
         return ResponseEntity.ok(responses);
     }
-
 
     @GetMapping("/doctor/{doctorId}/status")
     public ResponseEntity<List<AppointmentResponse>> getAppointmentsForDoctorByStatus(
@@ -138,6 +135,4 @@ public class AppointmentController {
                 appointment.getCreatedAt()
         );
     }
-
-
 }

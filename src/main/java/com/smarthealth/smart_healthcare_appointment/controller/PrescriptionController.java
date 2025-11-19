@@ -91,6 +91,4 @@ public class PrescriptionController {
                 prescription.getCreatedAt()
         );
     }
-
-
 }
