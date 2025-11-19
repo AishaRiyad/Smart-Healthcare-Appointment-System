@@ -19,7 +19,11 @@ spring:
       hibernate:
         format_sql: true
 
-
   data:
     mongodb:
       uri: mongodb://localhost:27017/smart_healthcare
+
+security:
+  jwt:
+    secret: "change-me-super-secret-key-12345678901234567890"
+    expiration-ms: 3600000
